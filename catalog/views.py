@@ -3,6 +3,8 @@ from django.urls import reverse_lazy, reverse
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView, TemplateView
 
 from catalog.models import Product, Category
+from catalog.forms import ProductForm, CategoryForm
+
 
 
 class ContactsView(TemplateView):
@@ -13,6 +15,7 @@ class ContactsView(TemplateView):
 class CategoryListView(ListView):
     """Список всех категорий (на главную страницу)"""
     model = Category
+    template_name = 'catalog/category_list.html'  # Укажите актуальный путь к шаблону списка
     context_object_name = 'categories'
 
 
@@ -39,22 +42,28 @@ class ProductListView(ListView):
 class ProductDetailView(DetailView):
     """Страница одного товара"""
     model = Product
+    context_object_name = 'product'
 
 
 class ProductCreateView(CreateView):
     model = Product
-    fields = ['name', 'description', 'image', 'category', 'price']
+    form_class = ProductForm  # Подключили вашу форму вместо fields
     success_url = reverse_lazy('catalog:category_list')
 
 
 class ProductUpdateView(UpdateView):
     model = Product
-    fields = ['name', 'description', 'image', 'category', 'price']
+    form_class = ProductForm  # Подключили вашу форму вместо fields
 
     def get_success_url(self):
-        return reverse('catalog:product_detail', args=[self.kwargs.get('pk')])
+        return reverse('catalog:product_detail', args=[self.object.pk])
 
 
 class ProductDeleteView(DeleteView):
     model = Product
+    success_url = reverse_lazy('catalog:category_list')
+
+class CategoryCreateView(CreateView):
+    model = Category
+    form_class = CategoryForm
     success_url = reverse_lazy('catalog:category_list')
