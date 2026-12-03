@@ -9,6 +9,8 @@ urlpatterns = [
     # Главный роутер ссылается на файлы приложения catalog
     path('', include('catalog.urls', namespace='catalog')),
     path('blog/', include('blog.urls', namespace='blog')),
+    path('users/', include('users.urls', namespace='users')),
+
 ]
 
 if settings.DEBUG:

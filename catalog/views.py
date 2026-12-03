@@ -1,26 +1,24 @@
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import get_object_or_404
 from django.urls import reverse_lazy, reverse
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView, TemplateView
 
 from catalog.models import Product, Category
-from catalog.forms import ProductForm, CategoryForm
-
 
 
 class ContactsView(TemplateView):
-    """Страница контактов (Задание 1)"""
+    """Страница контактов"""
     template_name = 'catalog/contacts.html'
 
 
 class CategoryListView(ListView):
-    """Список всех категорий (на главную страницу)"""
+    """Список всех категорий (общедоступный)"""
     model = Category
-    template_name = 'catalog/category_list.html'  # Укажите актуальный путь к шаблону списка
     context_object_name = 'categories'
 
 
 class ProductListView(ListView):
-    """Список товаров (всех или конкретной категории)"""
+    """Список товаров категории (общедоступный)"""
     model = Product
     context_object_name = 'products'
 
@@ -39,31 +37,28 @@ class ProductListView(ListView):
         return context
 
 
-class ProductDetailView(DetailView):
-    """Страница одного товара"""
+class ProductDetailView(LoginRequiredMixin, DetailView):
+    """Страница одного товара (только для авторизованных)"""
     model = Product
-    context_object_name = 'product'
 
 
-class ProductCreateView(CreateView):
+class ProductCreateView(LoginRequiredMixin, CreateView):
+    """Создание товара (только для авторизованных)"""
     model = Product
-    form_class = ProductForm  # Подключили вашу форму вместо fields
+    fields = ['name', 'description', 'image', 'category', 'price']
     success_url = reverse_lazy('catalog:category_list')
 
 
-class ProductUpdateView(UpdateView):
+class ProductUpdateView(LoginRequiredMixin, UpdateView):
+    """Редактирование товара (только для авторизованных)"""
     model = Product
-    form_class = ProductForm  # Подключили вашу форму вместо fields
+    fields = ['name', 'description', 'image', 'category', 'price']
 
     def get_success_url(self):
-        return reverse('catalog:product_detail', args=[self.object.pk])
+        return reverse('catalog:product_detail', args=[self.kwargs.get('pk')])
 
 
-class ProductDeleteView(DeleteView):
+class ProductDeleteView(LoginRequiredMixin, DeleteView):
+    """Удаление товара (только для авторизованных)"""
     model = Product
-    success_url = reverse_lazy('catalog:category_list')
-
-class CategoryCreateView(CreateView):
-    model = Category
-    form_class = CategoryForm
     success_url = reverse_lazy('catalog:category_list')
