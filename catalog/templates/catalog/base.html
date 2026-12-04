@@ -1,0 +1,44 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru" data-bs-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Каталог{% endblock %}</title>
+  <link href="{% static 'css/bootstrap.min.css' %}" rel="stylesheet">
+</head>
+<body>
+
+  <header class="py-3 mb-4 border-bottom">
+    <div class="container d-flex flex-wrap justify-content-between align-items-center">
+      <a href="{% url 'catalog:category_list' %}" class="text-dark text-decoration-none fs-4 fw-bold">Магазин</a>
+      <ul class="nav nav-pills align-items-center">
+        <li class="nav-item"><a href="{% url 'catalog:category_list' %}" class="nav-link">Каталог</a></li>
+        <li class="nav-item"><a href="{% url 'blog:post_list' %}" class="nav-link">Блог</a></li>
+
+        {% if user.is_authenticated %}
+          <li class="nav-item"><a href="{% url 'users:profile' %}" class="nav-link">Профиль ({{ user.email }})</a></li>
+          <li class="nav-item">
+            <form method="post" action="{% url 'users:logout' %}" class="d-inline">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-outline-danger btn-sm ms-2">Выйти</button>
+            </form>
+          </li>
+        {% else %}
+          <li class="nav-item"><a href="{% url 'users:login' %}" class="nav-link">Войти</a></li>
+          <li class="nav-item"><a href="{% url 'users:register' %}" class="btn btn-primary btn-sm ms-2">Регистрация</a></li>
+        {% endif %}
+      </ul>
+    </div>
+  </header>
+
+  <main>
+    {% block content %}
+    {% endblock %}
+  </main>
+
+  {# {% include 'catalog/includes/footer.html' %} #}
+
+  <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+</body>
+</html>
