@@ -4,24 +4,22 @@
 
 {% block content %}
 <div class="container py-5">
-  <div class="row justify-content-center">
-    <div class="col-md-6">
-      <form method="POST">
-        {% csrf_token %}
-        <div class="card shadow-sm">
-          <div class="card-header">
-            <h4 class="my-0">Удаление статьи</h4>
-          </div>
-          <div class="card-body">
-            <p class="card-text">Вы действительно хотите удалить статью <strong>«{{ object.title|truncatechars:100 }}»</strong>?</p>
-          </div>
-          <div class="card-footer d-flex justify-content-between">
-            <a href="{% url 'blog:post_detail' object.pk %}" class="btn btn-outline-secondary">Отмена</a>
-            <button type="submit" class="btn btn-danger">Удалить</button>
-          </div>
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card border-danger shadow-sm">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="my-0">Подтверждение удаления</h4>
+                </div>
+                <div class="card-body">
+                    <p>Вы действительно хотите удалить статью <strong>«{{ object.title }}»</strong>?</p>
+                    <form method="POST" class="d-flex justify-content-between mt-4">
+                        {% csrf_token %}
+                        <a href="{% url 'blog:post_detail' object.pk %}" class="btn btn-outline-secondary">Отмена</a>
+                        <button type="submit" class="btn btn-danger">Да, удалить</button>
+                    </form>
+                </div>
+            </div>
         </div>
-      </form>
     </div>
-  </div>
 </div>
 {% endblock %}

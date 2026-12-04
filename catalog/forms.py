@@ -67,6 +67,12 @@ class ProductForm(StyleFormMixin, forms.ModelForm):
         return image
 
 
+class ProductModeratorForm(StyleFormMixin, forms.ModelForm):
+    """Форма для модератора: доступно только управление публикацией"""
+    class Meta:
+        model = Product
+        fields = ('is_published',)
+
 class CategoryForm(StyleFormMixin, forms.ModelForm):
     class Meta:
         model = Category
