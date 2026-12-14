@@ -1,0 +1,55 @@
+{% extends 'catalog/base.html' %}
+
+{% block title %}{{ product.name }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <a href="{% url 'catalog:category_products' product.category.pk %}" class="btn btn-outline-secondary mb-4">← Назад в категорию «{{ product.category.name }}»</a>
+    <div class="card shadow-sm">
+        <div class="row g-0">
+            <div class="col-md-5">
+                {% if product.image %}
+                    <img src="{{ product.image.url }}" class="img-fluid rounded-start" alt="{{ product.name }}">
+                {% endif %}
+            </div>
+            <div class="col-md-7">
+                <div class="card-body">
+                    <span class="badge bg-secondary mb-2">{{ product.category.name }}</span>
+                    {% if product.is_published %}
+                        <span class="badge bg-success mb-2">Опубликовано</span>
+                    {% else %}
+                        <span class="badge bg-warning text-dark mb-2">На модерации</span>
+                    {% endif %}
+
+                    <h2 class="card-title">{{ product.name }}</h2>
+                    <p class="card-text">{{ product.description }}</p>
+                    <h4 class="text-primary my-3">{{ product.price }} руб.</h4>
+                    <p class="card-text">
+                        <small class="text-muted">
+                            Добавлено: {{ product.created_at|date:"d.m.Y" }}
+                            {% if product.owner %} | Владелец: {{ product.owner }}{% endif %}
+                        </small>
+                    </p>
+
+                    <div class="d-flex flex-wrap gap-2 mt-3">
+                        {% if user == product.owner or perms.catalog.can_unpublish_product %}
+                            <a href="{% url 'catalog:product_update' product.pk %}" class="btn btn-warning">Редактировать</a>
+                        {% endif %}
+
+                        {% if user == product.owner or perms.catalog.delete_product %}
+                            <a href="{% url 'catalog:product_delete' product.pk %}" class="btn btn-danger">Удалить</a>
+                        {% endif %}
+
+                        {% if perms.catalog.can_unpublish_product and product.is_published %}
+                            <form method="post" action="{% url 'catalog:product_unpublish' product.pk %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-outline-secondary">Снять с публикации</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
