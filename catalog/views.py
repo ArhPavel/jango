@@ -7,6 +7,7 @@ from django.views.generic import ListView, DetailView, CreateView, UpdateView, D
 
 from catalog.models import Product, Category
 from catalog.forms import ProductForm, ProductModeratorForm, CategoryForm
+from catalog.services import get_product_from_cache, get_products_by_category
 
 
 class ContactsView(TemplateView):
@@ -21,22 +22,28 @@ class CategoryListView(ListView):
 
 
 class ProductListView(ListView):
-    """Список товаров категории (общедоступный)"""
+    """Задание 4: Общий список всех товаров (с низкоуровневым кешированием)"""
     model = Product
     context_object_name = 'products'
 
     def get_queryset(self):
-        queryset = super().get_queryset()
+        return get_product_from_cache()
+
+
+class CategoryProductListView(ListView):
+    """Задание 3: Отдельное представление для списка товаров в указанной категории"""
+    model = Product
+    template_name = 'catalog/category_products.html'
+    context_object_name = 'products'
+
+    def get_queryset(self):
         category_pk = self.kwargs.get('pk')
-        if category_pk:
-            queryset = queryset.filter(category_id=category_pk)
-        return queryset
+        return get_products_by_category(category_pk)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         category_pk = self.kwargs.get('pk')
-        if category_pk:
-            context['category'] = get_object_or_404(Category, pk=category_pk)
+        context['category'] = get_object_or_404(Category, pk=category_pk)
         return context
 
 
@@ -89,7 +96,7 @@ class ProductDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
         user = self.request.user
         return user == product.owner or user.has_perm('catalog.delete_product')
 
-    
+
 class ProductUnpublishView(LoginRequiredMixin, View):
     """Быстрая отмена публикации продукта модератором"""
     def post(self, request, pk):
